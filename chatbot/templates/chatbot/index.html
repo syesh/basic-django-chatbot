@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiteDash Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coral: #ff5200;
+      --coral-deep: #ff4b2b;
+      --ink: #1a1a1a;
+      --muted: #6b7280;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --line: rgba(15, 23, 42, 0.08);
+      --bot-bubble: #f4f6f8;
+      --high: #dc2626;
+      --medium: #d97706;
+      --low: #059669;
+      --shadow: 0 24px 60px rgba(17, 24, 39, 0.14);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: Inter, "SF Pro Display", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% -10%, #ffd4c2 0, transparent 42%),
+        radial-gradient(circle at 110% 8%, #ffe8a3 0, transparent 34%),
+        linear-gradient(180deg, #fff7f2 0%, var(--bg) 45%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      height: min(860px, 94dvh);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(255, 82, 0, 0.92), rgba(255, 75, 43, 0.88));
+      color: #fff;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand { flex: 1; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 0.75rem; opacity: 0.92; }
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .live i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.18);
+    }
+
+    .header-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      max-width: 92%;
+      animation: rise 280ms ease;
+    }
+    .row.user { align-self: flex-end; flex-direction: row-reverse; }
+    .row.bot { align-self: flex-start; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #fff4ee;
+      border: 1px solid #ffe0d2;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .bubble {
+      padding: 11px 13px;
+      line-height: 1.45;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+
+    .bot .bubble {
+      background: var(--bot-bubble);
+      color: #1f2937;
+      border-radius: 18px 18px 18px 6px;
+      border: 1px solid var(--line);
+    }
+
+    .user .bubble {
+      color: #fff;
+      background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+      border-radius: 18px 18px 6px 18px;
+      box-shadow: 0 8px 18px rgba(255, 82, 0, 0.22);
+    }
+
+    .meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      opacity: 0.62;
+    }
+
+    .mood {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #9a3412;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    .track-card, .ticket-card {
+      margin-top: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .track-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .track-head strong { display: block; font-size: 0.92rem; }
+    .track-head span { color: var(--muted); font-size: 0.75rem; }
+    .eta {
+      background: #fff4ee;
+      color: var(--coral);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .eta.delayed { background: #fef3c7; color: #b45309; }
+    .eta.cancelled { background: #fee2e2; color: #b91c1c; }
+    .eta.done { background: #d1fae5; color: #047857; }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin: 14px 0 10px;
+    }
+    .step { text-align: center; }
+    .rail {
+      height: 6px;
+      border-radius: 99px;
+      background: #e5e7eb;
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+    .rail span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--coral), #ffb347);
+    }
+    .step.done .rail span, .step.current .rail span { width: 100%; }
+    .step.current .rail { box-shadow: 0 0 0 3px rgba(255, 82, 0, 0.12); }
+    .step small {
+      font-size: 0.58rem;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .step.current small { color: var(--coral); }
+
+    .items { margin: 0; padding: 0; list-style: none; }
+    .items li {
+      font-size: 0.8rem;
+      padding: 4px 0;
+      color: #374151;
+    }
+
+    .vouchers { display: grid; gap: 8px; margin-top: 10px; }
+    .voucher {
+      border: 1.5px dashed #fdba74;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at left, #f8f9fa 8px, transparent 9px),
+        radial-gradient(circle at right, #f8f9fa 8px, transparent 9px),
+        linear-gradient(90deg, #fff7ed, #fff);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .voucher code {
+      display: block;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--coral-deep);
+    }
+    .voucher p { margin: 3px 0 0; font-size: 0.72rem; color: var(--muted); }
+    .copy {
+      border: 0;
+      background: var(--coral);
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy.copied { background: var(--low); }
+
+    .ticket-card { border-left: 4px solid var(--low); }
+    .ticket-card.HIGH { border-left-color: var(--high); }
+    .ticket-card.MEDIUM { border-left-color: var(--medium); }
+    .chips-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .prio {
+      font-size: 0.68rem;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+    .prio.HIGH { background: #fee2e2; color: var(--high); }
+    .prio.MEDIUM { background: #fef3c7; color: var(--medium); }
+    .prio.LOW { background: #d1fae5; color: var(--low); }
+    .ticket-meta { margin: 8px 0 0; font-size: 0.78rem; color: #4b5563; }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      padding: 12px 14px;
+    }
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9ca3af;
+      animation: bounce 1s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .error-line {
+      color: #b91c1c;
+      font-size: 0.75rem;
+      padding: 0 16px 6px;
+      min-height: 1em;
+    }
+
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 16px 4px;
+      scrollbar-width: none;
+    }
+    .suggestions::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid #fed7aa;
+      background: #fff;
+      color: #9a3412;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: #fff7ed; }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 16px;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font: inherit;
+      line-height: 1.3;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #fdba74;
+      box-shadow: 0 0 0 4px rgba(255, 82, 0, 0.12);
+    }
+    #send {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    #send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 5;
+    }
+    .modal.open { display: grid; }
+    .sheet {
+      width: 100%;
+      max-height: 80%;
+      overflow: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .sheet h2 { margin: 0 0 8px; font-size: 1rem; }
+    .sheet h3 { margin: 14px 0 8px; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .close-modal {
+      margin-top: 12px;
+      width: 100%;
+      border: 0;
+      background: #111827;
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 0; }
+      .app {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+      }
+    }
+
+    @media (min-width: 860px) {
+      .app { width: min(480px, 100%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .row, .typing span { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M6 22c4-1 7 2 10 0 3-2 6-1 10 1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <rect x="8" y="8" width="14" height="10" rx="3" fill="#fff" fill-opacity="0.9"/>
+          <circle cx="11" cy="23" r="2.2" fill="#fff"/>
+          <circle cx="22" cy="23" r="2.2" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1>BiteDash Support</h1>
+        <p>Food delivery assistant</p>
+        <span class="live"><i></i> Active Agent</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="mute-btn" type="button" title="Mute sounds" aria-label="Mute sounds">🔊</button>
+        <button class="icon-btn" id="admin-btn" type="button" title="Admin snapshot" aria-label="Open admin snapshot">🗂️</button>
+        <button class="icon-btn" id="clear-btn" type="button" title="Clear chat" aria-label="Clear chat">↺</button>
+      </div>
+    </header>
+
+    <section id="messages" class="messages" aria-live="polite"></section>
+    <div id="error" class="error-line"></div>
+    <div class="suggestions" id="suggestions"></div>
+
+    <form class="composer" id="chat-form">
+      {% csrf_token %}
+      <textarea id="message" rows="1" placeholder="Ask about an order, coupon, or issue…"></textarea>
+      <button type="submit" id="send" disabled aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12l16-8-6 16-2.5-6L4 12z" fill="currentColor"/>
+        </svg>
+      </button>
+    </form>
+
+    <div class="modal" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <div class="sheet">
+        <h2 id="admin-title">Live ops snapshot</h2>
+        <p style="margin:0;color:#6b7280;font-size:0.8rem;">In-memory data from this running container.</p>
+        <div id="admin-body"></div>
+        <button class="close-modal" id="close-admin" type="button">Close</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message");
+    const send = document.getElementById("send");
+    const errorEl = document.getElementById("error");
+    const csrf = document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
+    const muteBtn = document.getElementById("mute-btn");
+    const suggestions = document.getElementById("suggestions");
+    const adminModal = document.getElementById("admin-modal");
+    const adminBody = document.getElementById("admin-body");
+
+    const QUICK = [
+      ["📍 Track Order #1", "Where is my order 1?"],
+      ["🍔 Track Order #2", "Where is my order 2?"],
+      ["🏷️ Available Coupons", "Do you have any coupons?"],
+      ["⚠️ My food hasn't arrived", "My food hasn't arrived"],
+    ];
+
+    const STEPS = ["Confirmed", "Preparing", "Out for Delivery", "Delivered"];
+    let muted = localStorage.getItem("bitedash-muted") === "1";
+    let audioCtx = null;
+    let inFlight = false;
+
+    muteBtn.textContent = muted ? "🔇" : "🔊";
+
+    function audio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+
+    function tone(freq, duration, delay = 0) {
+      if (muted) return;
+      try {
+        const ctx = audio();
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = ctx.currentTime + delay;
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.05, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      } catch (err) {
+        // Audio policy or unsupported device; fail silently
+      }
+    }
+
+    function playSend() { tone(520, 0.09); }
+    function playReceive() { tone(660, 0.08); tone(880, 0.1, 0.07); }
+
+    function scrollToEnd() {
+      messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: "smooth" });
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function itemEmoji(item) {
+      const t = item.toLowerCase();
+      if (t.includes("pizza") || t.includes("garlic")) return "🍕";
+      if (t.includes("burger") || t.includes("fries")) return "🍔";
+      if (t.includes("sushi") || t.includes("salmon") || t.includes("miso")) return "🍣";
+      if (t.includes("taco") || t.includes("guacamole")) return "🌮";
+      if (t.includes("chicken") || t.includes("naan") || t.includes("butter")) return "🍛";
+      if (t.includes("noodle") || t.includes("thai") || t.includes("spring")) return "🍜";
+      if (t.includes("salad") || t.includes("lemonade")) return "🥗";
+      return "🍽️";
+    }
+
+    function stepIndex(status) {
+      const map = {
+        "Order Confirmed": 0,
+        "Preparing": 1,
+        "Ready for Pickup": 1,
+        "Out for Delivery": 2,
+        "Delayed": 2,
+        "Delivered": 3,
+        "Cancelled": -1,
+      };
+      return map[status] ?? 1;
+    }
+
+    function etaClass(status) {
+      if (status === "Delayed") return "delayed";
+      if (status === "Cancelled") return "cancelled";
+      if (status === "Delivered") return "done";
+      return "";
+    }
+
+    function renderStepper(status) {
+      const current = stepIndex(status);
+      if (current < 0) {
+        return `<p class="ticket-meta">This order was cancelled.</p>`;
+      }
+      return `<div class="stepper">${STEPS.map((label, i) => {
+        const state = i < current ? "done" : i === current ? "current" : "";
+        return `<div class="step ${state}"><div class="rail"><span></span></div><small>${label}</small></div>`;
+      }).join("")}</div>`;
+    }
+
+    function renderOrder(order) {
+      const items = order.items.map((item) => `<li>${itemEmoji(item)} ${escapeHtml(item)}</li>`).join("");
+      return `
+        <article class="track-card">
+          <div class="track-head">
+            <div>
+              <strong>Order #${escapeHtml(order.order_id)}</strong>
+              <span>${escapeHtml(order.restaurant)}</span>
+            </div>
+            <span class="eta ${etaClass(order.status)}">${escapeHtml(order.estimated_delivery)}</span>
+          </div>
+          ${renderStepper(order.status)}
+          <ul class="items">${items}</ul>
+        </article>`;
+    }
+
+    function renderCoupons(coupons) {
+      return `<div class="vouchers">${coupons.map((c) => `
+        <article class="voucher">
+          <div>
+            <code>${escapeHtml(c.code)}</code>
+            <p>${escapeHtml(c.description)}${c.max_discount ? `, up to ₹${c.max_discount}` : ""}</p>
+          </div>
+          <button class="copy" type="button" data-code="${escapeHtml(c.code)}">Copy Code</button>
+        </article>`).join("")}</div>`;
+    }
+
+    function renderTicket(ticket) {
+      const sentimentIcon = ticket.sentiment === "ANGRY" ? "😠" : ticket.sentiment === "NEGATIVE" ? "🙁" : "🎫";
+      return `
+        <article class="ticket-card ${escapeHtml(ticket.priority)}">
+          <div class="chips-row">
+            <strong>${escapeHtml(ticket.ticket_id)}</strong>
+            <span class="prio ${escapeHtml(ticket.priority)}">${escapeHtml(ticket.priority)}</span>
+          </div>
+          <p class="ticket-meta">
+            ${sentimentIcon} ${escapeHtml(ticket.issue_type.replaceAll("_", " "))}
+            ${ticket.order_id ? ` · Order #${escapeHtml(ticket.order_id)}` : ""}
+            · ${escapeHtml(ticket.status)}
+          </p>
+        </article>`;
+    }
+
+    function moodTag(sentiment) {
+      if (sentiment === "ANGRY") return `<span class="mood">💜 Empathy mode · we hear you</span>`;
+      if (sentiment === "NEGATIVE") return `<span class="mood">🤝 Extra care mode</span>`;
+      return "";
+    }
+
+    function addUserMessage(text) {
+      const row = document.createElement("div");
+      row.className = "row user";
+      row.innerHTML = `<div class="bubble"><div class="meta">You</div></div>`;
+      row.querySelector(".bubble").append(document.createTextNode(text));
+      messagesEl.appendChild(row);
+      scrollToEnd();
+    }
+
+    function addBotMessage(data, { typing = false } = {}) {
+      const row = document.createElement("div");
+      row.className = "row bot";
+      const avatar = `<div class="avatar" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+          <rect x="8" y="9" width="13" height="9" rx="2.5" fill="#FF5200"/>
+          <circle cx="12" cy="22" r="2" fill="#1a1a1a"/>
+          <circle cx="21" cy="22" r="2" fill="#1a1a1a"/>
+        </svg>
+      </div>`;
+      if (typing) {
+        row.innerHTML = `${avatar}<div class="bubble typing" id="typing"><span></span><span></span><span></span></div>`;
+        messagesEl.appendChild(row);
+        scrollToEnd();
+        return row;
+      }
+
+      let widgets = "";
+      if (data.order) widgets += renderOrder(data.order);
+      if (data.coupons) widgets += renderCoupons(data.coupons);
+      if (data.ticket_created && data.ticket) widgets += renderTicket(data.ticket);
+      widgets += moodTag(data.sentiment);
+
+      row.innerHTML = `${avatar}<div class="bubble"><div class="meta">BiteDash</div></div>`;
+      const bubble = row.querySelector(".bubble");
+      const text = document.createElement("div");
+      text.textContent = data.message || "";
+      bubble.appendChild(text);
+      if (widgets) {
+        const extra = document.createElement("div");
+        extra.innerHTML = widgets;
+        bubble.appendChild(extra);
+      }
+      messagesEl.appendChild(row);
+      scrollToEnd();
+    }
+
+    function welcome() {
+      messagesEl.innerHTML = "";
+      addBotMessage({
+        message: "Hi! 👋 I’m your BiteDash support agent. I can track orders, share today’s coupons, or open a ticket if something’s off.",
+        sentiment: "POSITIVE",
+      });
+    }
+
+    function renderChips() {
+      suggestions.innerHTML = "";
+      QUICK.forEach(([label, value]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = label;
+        btn.addEventListener("click", () => sendMessage(value));
+        suggestions.appendChild(btn);
+      });
+    }
+
+    function resizeInput() {
+      input.style.height = "44px";
+      input.style.height = Math.min(input.scrollHeight, 120) + "px";
+      send.disabled = inFlight || !input.value.trim();
+    }
+
+    async function sendMessage(text) {
+      const message = (text || "").trim();
+      if (!message || inFlight) return;
+
+      addUserMessage(message);
+      playSend();
+      input.value = "";
+      resizeInput();
+      inFlight = true;
+      send.disabled = true;
+      errorEl.textContent = "";
+      const typingRow = addBotMessage({}, { typing: true });
+
+      try {
+        const response = await fetch("/api/chat/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrf,
+          },
+          body: JSON.stringify({ message }),
+        });
+        if (!response.ok) throw new Error("The chat service returned an error.");
+        const data = await response.json();
+        typingRow.remove();
+        addBotMessage(data);
+        playReceive();
+      } catch (err) {
+        typingRow.remove();
+        errorEl.textContent = err.message || "Something went wrong. Please try again.";
+        addBotMessage({ message: "Sorry, I could not reach the support service. Please try again." });
+      } finally {
+        inFlight = false;
+        resizeInput();
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    input.addEventListener("input", resizeInput);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    messagesEl.addEventListener("click", async (event) => {
+      const btn = event.target.closest(".copy");
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.code);
+        btn.textContent = "Copied! ✓";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "Copy Code";
+          btn.classList.remove("copied");
+        }, 1400);
+      } catch {
+        btn.textContent = "Copy failed";
+      }
+    });
+
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      localStorage.setItem("bitedash-muted", muted ? "1" : "0");
+      muteBtn.textContent = muted ? "🔇" : "🔊";
+      muteBtn.title = muted ? "Unmute sounds" : "Mute sounds";
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      welcome();
+      errorEl.textContent = "";
+    });
+
+    async function openAdmin() {
+      adminBody.innerHTML = "<p>Loading…</p>";
+      adminModal.classList.add("open");
+      try {
+        const [ordersRes, ticketsRes] = await Promise.all([
+          fetch("/api/orders/"),
+          fetch("/api/tickets/"),
+        ]);
+        if (!ordersRes.ok || !ticketsRes.ok) {
+          throw new Error("Could not load admin data.");
+        }
+        const orders = await ordersRes.json();
+        const tickets = await ticketsRes.json();
+        const orderRows = Object.entries(orders).map(([id, o]) =>
+          `<tr><td>#${escapeHtml(id)}</td><td>${escapeHtml(o.restaurant)}</td><td>${escapeHtml(o.status)}</td><td>${escapeHtml(o.estimated_delivery)}</td></tr>`
+        ).join("");
+        const ticketRows = tickets.length
+          ? tickets.map((t) =>
+              `<tr><td>${escapeHtml(t.ticket_id)}</td><td>${escapeHtml(t.priority)}</td><td>${escapeHtml(t.sentiment)}</td><td>${escapeHtml(t.issue_type)}</td><td>${t.order_id ? "#" + escapeHtml(t.order_id) : "—"}</td></tr>`
+            ).join("")
+          : `<tr><td colspan="5">No tickets yet in this session.</td></tr>`;
+        adminBody.innerHTML = `
+          <h3>Orders</h3>
+          <table><thead><tr><th>ID</th><th>Restaurant</th><th>Status</th><th>ETA</th></tr></thead><tbody>${orderRows}</tbody></table>
+          <h3>Tickets</h3>
+          <table><thead><tr><th>Ticket</th><th>Priority</th><th>Sentiment</th><th>Issue</th><th>Order</th></tr></thead><tbody>${ticketRows}</tbody></table>`;
+      } catch {
+        adminBody.innerHTML = "<p>Could not load admin data.</p>";
+      }
+    }
+
+    document.getElementById("admin-btn").addEventListener("click", openAdmin);
+    document.getElementById("close-admin").addEventListener("click", () => adminModal.classList.remove("open"));
+    adminModal.addEventListener("click", (event) => {
+      if (event.target === adminModal) adminModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && adminModal.classList.contains("open")) {
+        adminModal.classList.remove("open");
+      }
+    });
+
+    welcome();
+    renderChips();
+    resizeInput();
+  </script>
+</body>
+</html>
